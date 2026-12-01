@@ -102,7 +102,7 @@ function Marble() {
           </mesh>
           {arches.map((z) => (
             <group key={z} position={[0, 0, z]}>
-              <mesh position={[0, 2.05, 0]} castShadow>
+              <mesh position={[0, 2.05, 0]}>
                 <boxGeometry args={[0.62, 4.1, 0.72]} />
                 <meshStandardMaterial color={lightStone} roughness={0.55} />
               </mesh>
@@ -195,7 +195,7 @@ function CastleArtifacts() {
       ))}
       {[-1, 1].map((side) => (
         <group key={`bust-${side}`} position={[side * 3.42, 0, -27.4]} rotation-y={side * -0.42}>
-          <mesh position={[0, 0.67, 0]} castShadow>
+          <mesh position={[0, 0.67, 0]}>
             <cylinderGeometry args={[0.44, 0.49, 1.34, 12]} />
             <meshStandardMaterial color="#c4b296" roughness={0.68} />
           </mesh>
@@ -417,7 +417,7 @@ function PhotoFrames({
 }
 
 function Photo({ image }: { image: number }) {
-  const texture = useTexture(`/fotos/${image}.webp`)
+  const texture = useTexture(`/fotos/thumbs/${image}.webp`)
   return (
     <mesh position={[0, 0, 0.09]}>
       <planeGeometry args={[1.28, 1.44]} />
@@ -464,7 +464,7 @@ function Bear({
   useFrame((_, delta) => {
     if (!group.current) return
     // Keep movement tied to elapsed time even when a slow device drops frames.
-    const dt = Math.min(delta, 0.5)
+    const dt = Math.min(delta, 0.08)
     const input = movement.current
     let dx = locked ? 0 : Number(input.right) - Number(input.left)
     let dz = locked ? 0 : Number(input.backward) - Number(input.forward)
@@ -614,7 +614,8 @@ function FrameBudget({
     let last = 0
     const sceneEnteredAt = performance.now()
     const tick = (time: number) => {
-      const moving = Object.values(movement.current).some(Boolean)
+      const { forward, backward, left, right } = movement.current
+      const moving = forward || backward || left || right
       const interval = moving || time - sceneEnteredAt < 1200 ? 16 : 33
       if (time - last >= interval) {
         invalidate()
@@ -625,6 +626,34 @@ function FrameBudget({
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [active, invalidate, movement, sceneKey])
+  return null
+}
+
+function AdaptiveQuality({ movement }: { movement: LiveRef<MovementState> }) {
+  const setDpr = useThree((state) => state.setDpr)
+  const quality = useRef(1)
+  const sample = useRef({ time: 0, frames: 0 })
+
+  useFrame((_, delta) => {
+    const { forward, backward, left, right } = movement.current
+    if (!(forward || backward || left || right)) {
+      sample.current.time = 0
+      sample.current.frames = 0
+      return
+    }
+    sample.current.time += Math.min(delta, 0.1)
+    sample.current.frames += 1
+    if (sample.current.time < 1.8) return
+
+    const fps = sample.current.frames / sample.current.time
+    const next = fps < 24 ? 0.65 : fps < 38 ? 0.8 : quality.current
+    if (next < quality.current) {
+      quality.current = next
+      setDpr(next)
+    }
+    sample.current.time = 0
+    sample.current.frames = 0
+  })
   return null
 }
 
@@ -672,6 +701,7 @@ function World({
       gl={{ antialias: true, powerPreference: 'high-performance' }}
     >
       <FrameBudget active={started && !locked} movement={movement} sceneKey={room} />
+      <AdaptiveQuality movement={movement} />
       <CameraMove
         room={room}
         garden={garden}
