@@ -438,7 +438,6 @@ function App() {
             </div>
             <div className="cover-caption">NUESTRO PRIMER RECUERDO</div>
           </div>
-          <div className="intro-foot">UNA HISTORIA PARA RECORRER JUNTOS</div>
         </section>
       ) : !garden ? (
         <>
