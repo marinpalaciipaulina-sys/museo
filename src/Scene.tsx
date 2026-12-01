@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Clone, Environment, useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
@@ -12,6 +12,7 @@ import GardenSky from './GardenSky'
 export type MovementState = { forward: boolean; backward: boolean; left: boolean; right: boolean }
 export type PlayerState = { x: number; z: number; yaw: number }
 type LiveRef<T> = { current: T }
+type GraphicsQuality = 'low' | 'normal' | 'high'
 
 function Marble() {
   const lightStone = '#e9e0ce'
@@ -363,9 +364,11 @@ function GalleryPlants() {
 function PhotoFrames({
   moments,
   onSelect,
+  quality,
 }: {
   moments: Moment[]
   onSelect: (moment: Moment) => void
+  quality: GraphicsQuality
 }) {
   return (
     <group>
@@ -398,6 +401,11 @@ function PhotoFrames({
             <Suspense fallback={null}>
               <Photo image={moment.image} />
             </Suspense>
+            {quality === 'high' && (
+              <Suspense fallback={null}>
+                <Photo image={moment.image} high />
+              </Suspense>
+            )}
             <mesh position={[0, 1.23, 0.2]} rotation-x={-0.6}>
               <cylinderGeometry args={[0.025, 0.07, 0.27, 8]} />
               <meshStandardMaterial color="#ad8b50" metalness={0.8} roughness={0.2} />
@@ -416,10 +424,10 @@ function PhotoFrames({
   )
 }
 
-function Photo({ image }: { image: number }) {
-  const texture = useTexture(`/fotos/thumbs/${image}.webp`)
+function Photo({ image, high = false }: { image: number; high?: boolean }) {
+  const texture = useTexture(`/fotos/${high ? 'alta' : 'thumbs'}/${image}.webp`)
   return (
-    <mesh position={[0, 0, 0.09]}>
+    <mesh position={[0, 0, high ? 0.095 : 0.09]}>
       <planeGeometry args={[1.28, 1.44]} />
       <meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide} />
     </mesh>
@@ -629,27 +637,45 @@ function FrameBudget({
   return null
 }
 
-function AdaptiveQuality({ movement }: { movement: LiveRef<MovementState> }) {
-  const setDpr = useThree((state) => state.setDpr)
-  const quality = useRef(1)
-  const sample = useRef({ time: 0, frames: 0 })
+function AdaptiveQuality({
+  active,
+  movement,
+  quality,
+  onChange,
+}: {
+  active: boolean
+  movement: LiveRef<MovementState>
+  quality: GraphicsQuality
+  onChange: (quality: GraphicsQuality) => void
+}) {
+  const sample = useRef({ time: 0, frames: 0, fastSamples: 0 })
+  const lastChange = useRef(0)
 
   useFrame((_, delta) => {
     const { forward, backward, left, right } = movement.current
-    if (!(forward || backward || left || right)) {
+    if (!active || !(forward || backward || left || right)) {
       sample.current.time = 0
       sample.current.frames = 0
       return
     }
-    sample.current.time += Math.min(delta, 0.1)
+    sample.current.time += Math.min(delta, 0.25)
     sample.current.frames += 1
-    if (sample.current.time < 1.8) return
+    if (sample.current.time < 2) return
 
     const fps = sample.current.frames / sample.current.time
-    const next = fps < 24 ? 0.65 : fps < 38 ? 0.8 : quality.current
-    if (next < quality.current) {
-      quality.current = next
-      setDpr(next)
+    sample.current.fastSamples =
+      fps >= (quality === 'low' ? 48 : 57) ? sample.current.fastSamples + 1 : 0
+    let next = quality
+    if (quality === 'high' && fps < 38) next = 'normal'
+    else if (quality === 'normal' && fps < 27) next = 'low'
+    else if (quality === 'low' && sample.current.fastSamples >= 2) next = 'normal'
+    else if (quality === 'normal' && sample.current.fastSamples >= 2) next = 'high'
+
+    const now = performance.now()
+    if (next !== quality && now - lastChange.current > 5000) {
+      onChange(next)
+      lastChange.current = now
+      sample.current.fastSamples = 0
     }
     sample.current.time = 0
     sample.current.frames = 0
@@ -692,16 +718,25 @@ function World({
   onBearInteract: () => void
   onGardenReady: () => void
 }) {
+  const [quality, setQuality] = useState<GraphicsQuality>('normal')
+  const dpr = quality === 'high' ? 1.3 : quality === 'low' ? 0.75 : 1
+  const shadowSize = quality === 'high' ? 1024 : 512
+
   return (
     <Canvas
       frameloop="demand"
-      dpr={1}
+      dpr={dpr}
       shadows={{ type: THREE.PCFSoftShadowMap }}
       camera={{ position: [0, 2.8, 10.8], fov: 50 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
     >
       <FrameBudget active={started && !locked} movement={movement} sceneKey={room} />
-      <AdaptiveQuality movement={movement} />
+      <AdaptiveQuality
+        active={started && !locked}
+        movement={movement}
+        quality={quality}
+        onChange={setQuality}
+      />
       <CameraMove
         room={room}
         garden={garden}
@@ -723,11 +758,12 @@ function World({
       <ambientLight intensity={garden ? 0.3 : 0.56} />
       <hemisphereLight args={[garden ? '#d8e9ff' : '#fff1d4', '#76684f', garden ? 0.58 : 0.82]} />
       <directionalLight
+        key={shadowSize}
         position={[-6, 11, 5]}
         intensity={garden ? 2.48 : 2.2}
         color={garden ? '#ffe0b2' : '#fff0d5'}
         castShadow
-        shadow-mapSize={[512, 512]}
+        shadow-mapSize={[shadowSize, shadowSize]}
         shadow-camera-left={-12}
         shadow-camera-right={12}
         shadow-camera-top={12}
@@ -746,7 +782,7 @@ function World({
         <>
           <Marble />
           <GalleryDetails />
-          <PhotoFrames moments={moments} onSelect={onOpenMoment} />
+          <PhotoFrames moments={moments} onSelect={onOpenMoment} quality={quality} />
           {started && (
             <Suspense fallback={null}>
               <MuseumDoor destination="JARDÍN DEL CASTILLO" final onOpen={onExit} player={player} />
