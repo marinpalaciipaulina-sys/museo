@@ -27,7 +27,7 @@ npm run preview
 3. Haz clic o toca cualquier cuadro para abrir su página completa, fecha y cita clásica romántica. Al cerrarlo, Jose comenta el recuerdo en una burbuja sobre su cabeza. Puedes pulsar **Esc** para cerrar la vista.
 4. Al terminar la galería, cruza la **puerta de madera** del fondo para entrar al jardín del castillo y cruza el arco del jardín para volver al museo. Jose sale al sendero entre siete girasoles a cada lado; toca cada flor para leer una razón. Al descubrir las catorce, Jose se vuelve hacia ti, aparecen corazones y se revela un mensaje de aniversario.
 
-Desde el jardín puedes volver al inicio de la galería. Las 14 razones se pueden editar desde **Editar razones**; los cambios se guardan solo en el navegador y dispositivo usados. El mensaje final se puede volver a ver después de descubrir todas las flores.
+Desde el jardín puedes volver al inicio de la galería. El mensaje final se puede volver a ver después de descubrir todas las flores.
 
 Al entrar, comienza una interpretación instrumental del *Nocturno n.º 2* de Chopin. El control **Pausar música / Activar música** permite detenerla o retomarla; si el navegador bloquea el inicio, pulsa **Activar música**.
 
