@@ -663,10 +663,6 @@ function World({
   onBearInteract: () => void
   onGardenReady: () => void
 }) {
-  useEffect(() => {
-    moments.forEach((moment) => useTexture.preload(`/fotos/${moment.image}.webp`))
-  }, [moments])
-
   return (
     <Canvas
       frameloop="demand"
@@ -744,7 +740,5 @@ function World({
     </Canvas>
   )
 }
-
-useGLTF.preload('/models/polar-bear-mint.glb')
 
 export default World

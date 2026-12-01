@@ -1,15 +1,19 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import World, { type MovementState, type PlayerState } from './Scene'
+import type { MovementState, PlayerState } from './Scene'
 import { moments, reasons, type Moment } from './moments'
 import MemoryDialog from './MemoryDialog'
 
 type DoorTransition = { phase: 'covering' | 'holding' | 'revealing'; destination: string }
+
+const World = lazy(() => import('./Scene'))
 
 const PORTAL_COVER_MS = 480
 const PORTAL_HOLD_END_MS = 3100
@@ -317,28 +321,36 @@ function App() {
         <source src="/audio/chopin-nocturno-op9-no2.ogg" type="audio/ogg" />
       </audio>
       <div className="scene-shell">
-        <World
-          room={stage}
-          started={started}
-          garden={garden}
-          moments={moments}
-          selectedReason={selectedReason}
-          visitedReasons={visitedReasons}
-          locked={showPhoto || editingReasons || doorTransition !== null || celebrating}
-          celebrating={celebrating}
-          movement={movement}
-          player={player}
-          onExit={() => crossPortal(4)}
-          onGardenExit={() => crossPortal(0)}
-          onOpenMoment={openMoment}
-          onReason={chooseReason}
-          onGardenReady={markGardenReady}
-          onBearInteract={() =>
-            setBearLine((current) =>
-              current ? null : 'Soy Jose, tu osito polar. ¿Qué recuerdo miramos ahora?',
-            )
+        <Suspense
+          fallback={
+            <div className="scene-loading" role="status">
+              Preparando el castillo…
+            </div>
           }
-        />
+        >
+          <World
+            room={stage}
+            started={started}
+            garden={garden}
+            moments={moments}
+            selectedReason={selectedReason}
+            visitedReasons={visitedReasons}
+            locked={showPhoto || editingReasons || doorTransition !== null || celebrating}
+            celebrating={celebrating}
+            movement={movement}
+            player={player}
+            onExit={() => crossPortal(4)}
+            onGardenExit={() => crossPortal(0)}
+            onOpenMoment={openMoment}
+            onReason={chooseReason}
+            onGardenReady={markGardenReady}
+            onBearInteract={() =>
+              setBearLine((current) =>
+                current ? null : 'Soy Jose, tu osito polar. ¿Qué recuerdo miramos ahora?',
+              )
+            }
+          />
+        </Suspense>
       </div>
       {doorTransition && (
         <div className={`door-transition is-${doorTransition.phase}`} aria-live="polite">
@@ -362,7 +374,7 @@ function App() {
           <span className="wordmark-icon">✦</span>
           {!started && (
             <span>
-              MUSEO <em>DE NOSOTROS</em>
+              MI <em>OSITO</em>
             </span>
           )}
         </button>
@@ -423,7 +435,8 @@ function App() {
                 <span>03</span>
                 <strong>Abre</strong>
                 <p>
-                  Recorre los 13 cuadros y cruza la puerta del fondo para entrar al jardín. El arco te trae de vuelta.
+                  Recorre los 13 cuadros y cruza la puerta del fondo para entrar al jardín. El arco
+                  te trae de vuelta.
                 </p>
               </div>
             </div>
