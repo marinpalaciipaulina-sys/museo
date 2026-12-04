@@ -2102,40 +2102,36 @@ button {
     transform: translateX(-50%) scale(1.12);
   }
 }
-.heart-burst {
+.heart-confetti {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 1;
   pointer-events: none;
   overflow: hidden;
 }
-.heart-burst span {
+.heart-confetti span {
   position: absolute;
-  bottom: 27%;
-  color: #f38fa0;
-  font:
-    700 clamp(23px, 3vw, 38px)/1 Georgia,
-    serif;
-  text-shadow:
-    0 2px 12px #8b2e56,
-    0 0 20px #ffe2c7;
+  top: -24px;
+  font: 400 13px/1 Georgia, serif;
+  text-shadow: 0 1px 4px rgba(62, 36, 41, 0.36);
   opacity: 0;
-  animation: heart-rise 4.2s ease-out both infinite;
+  animation: heart-confetti-fall 6s linear both;
+  will-change: transform, opacity;
 }
-@keyframes heart-rise {
+@keyframes heart-confetti-fall {
   0% {
     opacity: 0;
-    transform: translate(0, 15px) scale(0.38) rotate(-15deg);
+    transform: translate3d(0, -12px, 0) rotate(0);
   }
-  12% {
-    opacity: 1;
+  15% {
+    opacity: 0.62;
   }
-  75% {
-    opacity: 0.95;
+  78% {
+    opacity: 0.56;
   }
   100% {
     opacity: 0;
-    transform: translate(var(--drift), -25vh) scale(1.2) rotate(19deg);
+    transform: translate3d(var(--sway), 105vh, 0) rotate(var(--spin));
   }
 }
 .finale-message {
@@ -2448,8 +2444,10 @@ button {
 .finale-message button:active {
   transform: translateY(1px);
 }
-.heart-burst span {
-  animation-iteration-count: 2;
+@media (prefers-reduced-motion: reduce) {
+  .heart-confetti {
+    display: none;
+  }
 }
 @media (max-width: 700px) {
   .finale-message {

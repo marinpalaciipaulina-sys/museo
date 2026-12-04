@@ -475,16 +475,18 @@ function App() {
           {celebrating && (
             <>
               <div className="finale-aura" aria-hidden="true" />
-              <div className="heart-burst" aria-hidden="true">
-                {Array.from({ length: 14 }, (_, i) => (
+              <div className="heart-confetti" aria-hidden="true">
+                {Array.from({ length: 20 }, (_, i) => (
                   <span
                     key={i}
                     style={{
-                      left: `${43 + (i % 7) * 2.3}%`,
-                      fontSize: `${20 + (i % 4) * 5}px`,
-                      color: i % 3 === 0 ? '#ffe4b6' : i % 3 === 1 ? '#f19aaa' : '#e76c8e',
-                      animationDelay: `${(i % 8) * 0.15 + Math.floor(i / 8) * 0.3}s`,
-                      ['--drift' as string]: `${((i * 47) % 280) - 140}px`,
+                      left: `${32 + ((i * 17) % 60)}%`,
+                      fontSize: `${11 + (i % 4) * 1.5}px`,
+                      color: ['#f7e3c5', '#e9b5b6', '#d6ad80'][i % 3],
+                      animationDelay: `${(i % 8) * 0.27 + Math.floor(i / 8) * 0.42}s`,
+                      animationDuration: `${5.8 + (i % 4) * 0.55}s`,
+                      ['--sway' as string]: `${((i * 37) % 130) - 65}px`,
+                      ['--spin' as string]: `${((i * 29) % 100) - 50}deg`,
                     }}
                   >
                     ♥
