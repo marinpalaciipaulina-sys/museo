@@ -133,8 +133,7 @@ button {
   );
   pointer-events: none;
 }
-.intro-copy,
-.cover-art {
+.intro-copy {
   pointer-events: auto;
 }
 .kicker {
@@ -192,31 +191,6 @@ button {
   color: #d0bfa8;
   font-size: 12px;
   letter-spacing: 0.08em;
-}
-.cover-art {
-  width: min(28vw, 370px);
-  justify-self: center;
-  transform: rotate(3deg);
-  filter: drop-shadow(0 28px 34px #0008);
-}
-.cover-mat {
-  padding: 13px;
-  background: #eae2d6;
-  border: 8px solid #a57d48;
-  box-shadow: inset 0 0 0 3px #dfc78e;
-}
-.cover-mat img {
-  display: block;
-  width: 100%;
-  max-height: 58vh;
-  object-fit: cover;
-}
-.cover-caption {
-  padding-top: 12px;
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.21em;
-  color: #e8d4ad;
 }
 .intro-foot {
   position: absolute;
@@ -657,9 +631,6 @@ button {
   .intro-layer h1 {
     font-size: clamp(60px, 10vw, 90px);
   }
-  .cover-art {
-    width: min(34vw, 290px);
-  }
   .room-label {
     top: 9vh;
     max-width: 45vw;
@@ -709,13 +680,6 @@ button {
     align-items: flex-start;
     padding: 8vh 8vw 10vh;
     background: linear-gradient(180deg, #17171ae8, #231e21dd);
-  }
-  .cover-art {
-    position: absolute;
-    right: 8vw;
-    top: 13vh;
-    width: 32vw;
-    opacity: 0.75;
   }
   .intro-copy {
     position: relative;
@@ -1345,14 +1309,6 @@ button {
   .intro-step p {
     font-size: 10px;
   }
-  .cover-art {
-    position: absolute;
-    right: 5vw;
-    top: 13vh;
-    width: 25vw;
-    opacity: 0.3;
-    pointer-events: none;
-  }
   .is-tour .topbar-chapter {
     position: absolute;
     right: 4vw;
@@ -1409,12 +1365,6 @@ button {
   }
   .intro-note {
     font-size: 10px;
-  }
-  .cover-art {
-    top: 12vh;
-    width: 32vw;
-    right: 6vw;
-    opacity: 0.21;
   }
   .is-tour .topbar {
     height: 52px;
@@ -2538,8 +2488,8 @@ button {
   min-height: 0;
 }
 .is-intro .intro-layer {
-  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
-  gap: clamp(26px, 4vw, 80px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   padding: clamp(76px, 9vh, 110px) clamp(28px, 6vw, 112px) clamp(34px, 5vh, 60px);
   overflow-x: hidden;
   overflow-y: auto;
@@ -2582,18 +2532,6 @@ button {
 .is-intro .intro-count {
   margin-top: 12px;
 }
-.is-intro .cover-art {
-  position: static;
-  width: min(100%, 410px);
-  opacity: 1;
-  justify-self: center;
-  align-self: center;
-  pointer-events: none;
-}
-.is-intro .cover-mat img {
-  max-height: min(48vh, 420px);
-  object-fit: contain;
-}
 .is-intro .site-footer {
   display: none;
 }
@@ -2628,10 +2566,6 @@ button {
   .is-intro .intro-layer h1 {
     font-size: clamp(58px, 9vw, 86px);
   }
-  .is-intro .cover-art {
-    width: min(60vw, 300px);
-    margin-top: 6px;
-  }
 }
 
 @media (max-width: 600px) {
@@ -2662,12 +2596,5 @@ button {
   }
   .is-intro .primary-button {
     min-height: 48px;
-  }
-  .is-intro .cover-art {
-    width: min(68vw, 260px);
-    margin: 0 auto 12px;
-  }
-  .is-intro .cover-mat img {
-    max-height: 280px;
   }
 }

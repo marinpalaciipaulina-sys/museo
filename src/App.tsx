@@ -445,17 +445,6 @@ function App() {
             </button>
             <span className="intro-count">13 obras · 14 girasoles · una historia</span>
           </div>
-          <div className="cover-art">
-            <div className="cover-mat">
-              <img
-                src="/fotos/thumbs/3.webp"
-                srcSet="/fotos/thumbs/3.webp 512w, /fotos/alta/3.webp 1024w"
-                sizes="(max-width: 600px) 68vw, 410px"
-                alt="Primer recuerdo del álbum de Paulina y Jose"
-              />
-            </div>
-            <div className="cover-caption">NUESTRO PRIMER RECUERDO</div>
-          </div>
         </section>
       ) : !garden ? (
         <>
